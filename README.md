@@ -1,4 +1,4 @@
-# FedGuard
+<h1 align="center">FedGuard</h1>
 
 <p align="center">
   <strong>Privacy-Preserving Multi-Institutional Financial Fraud Detection Using Federated Learning and Explainable AI</strong><br>
@@ -23,12 +23,22 @@
 FedGuard is an academic research project exploring fraud-risk modeling and explainability across two benchmark settings. The completed **Micro Project** trains and evaluates separate centralized models for PaySim mobile-money transactions and IEEE-CIS card/e-commerce transactions, compares full and authorization-time feature sets, and demonstrates single-transaction scoring with local SHAP explanations in Streamlit.
 
 <table align="center">
-  <tr>
-    <td align="center"><strong>2</strong><br>benchmark datasets</td>
-    <td align="center"><strong>4</strong><br>model families</td>
-    <td align="center"><strong>16</strong><br>full/auth configurations</td>
-    <td align="center"><strong>1</strong><br>local Streamlit prototype</td>
-  </tr>
+  <thead>
+    <tr>
+      <th align="center">BENCHMARK DATASETS</th>
+      <th align="center">MODEL FAMILIES</th>
+      <th align="center">FULL/AUTH CONFIGURATIONS</th>
+      <th align="center">LOCAL PROTOTYPE</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><strong>2</strong><br>PaySim and IEEE-CIS</td>
+      <td align="center"><strong>4</strong><br>model families</td>
+      <td align="center"><strong>16</strong><br>evaluated configurations</td>
+      <td align="center"><strong>1</strong><br>Streamlit dashboard</td>
+    </tr>
+  </tbody>
 </table>
 
 > **Project scope:** The current Micro Project is a centralized research demonstration. It does not train a federated model, connect to financial institutions, block transactions, or make customer decisions. Federated learning and privacy mechanisms remain future stages.
@@ -115,10 +125,27 @@ PaySim and IEEE-CIS stay separate throughout preparation, model selection, scori
 
 ## Datasets
 
-| Dataset | Simulated institution | Characteristics |
-| --- | --- | --- |
-| [PaySim](docs/data_card_paysim.md) | Mobile money | Synthetic transactions with transaction types, amounts, and account-balance fields. |
-| [IEEE-CIS](docs/data_card_ieee_cis.md) | Card/e-commerce | Labeled transaction data joined with identity data; many fields are coded or anonymized. |
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">Dataset</th>
+      <th align="center">Simulated institution</th>
+      <th align="center">Characteristics</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="docs/data_card_paysim.md">PaySim</a></td>
+      <td>Mobile money</td>
+      <td>Synthetic transactions with transaction types, amounts, and account-balance fields.</td>
+    </tr>
+    <tr>
+      <td><a href="docs/data_card_ieee_cis.md">IEEE-CIS</a></td>
+      <td>Card/e-commerce</td>
+      <td>Labeled transaction data joined with identity data; many fields are coded or anonymized.</td>
+    </tr>
+  </tbody>
+</table>
 
 The datasets have separate feature pipelines, saved models, thresholds, and reports. IEEE-CIS feature names such as C*, D*, V*, and id_* are retained as supplied; the project does not assign undocumented business meanings to them.
 
@@ -128,17 +155,66 @@ This section reports the Stage 1 full-feature baseline used by the Streamlit das
 
 ### Validation-selected operating points
 
-| Dataset | Selected model | Threshold | Validation AP |
-| --- | --- | ---: | ---: |
-| [PaySim](docs/data_card_paysim.md) | LightGBM · class weights | 0.0568012 | **0.999986** |
-| [IEEE-CIS](docs/data_card_ieee_cis.md) | LightGBM · class weights | 0.7675237 | **0.758107** |
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">Dataset</th>
+      <th align="center">Selected model</th>
+      <th align="center">Threshold</th>
+      <th align="center">Validation AP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="docs/data_card_paysim.md">PaySim</a></td>
+      <td>LightGBM · class weights</td>
+      <td align="right">0.0568012</td>
+      <td align="right"><strong>0.999986</strong></td>
+    </tr>
+    <tr>
+      <td><a href="docs/data_card_ieee_cis.md">IEEE-CIS</a></td>
+      <td>LightGBM · class weights</td>
+      <td align="right">0.7675237</td>
+      <td align="right"><strong>0.758107</strong></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Held-out test performance
 
-| Dataset | Average Precision | ROC-AUC | Precision | Recall | F1 | FPR |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [PaySim](docs/data_card_paysim.md) | **0.997968** | **0.998691** | 0.973080 | 0.997565 | 0.985170 | 0.003567% |
-| [IEEE-CIS](docs/data_card_ieee_cis.md) | **0.756757** | **0.959075** | 0.710193 | 0.687964 | 0.698902 | 1.017758% |
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">Dataset</th>
+      <th align="center">Average Precision</th>
+      <th align="center">ROC-AUC</th>
+      <th align="center">Precision</th>
+      <th align="center">Recall</th>
+      <th align="center">F1</th>
+      <th align="center">FPR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="docs/data_card_paysim.md">PaySim</a></td>
+      <td align="right"><strong>0.997968</strong></td>
+      <td align="right"><strong>0.998691</strong></td>
+      <td align="right">0.973080</td>
+      <td align="right">0.997565</td>
+      <td align="right">0.985170</td>
+      <td align="right">0.003567%</td>
+    </tr>
+    <tr>
+      <td><a href="docs/data_card_ieee_cis.md">IEEE-CIS</a></td>
+      <td align="right"><strong>0.756757</strong></td>
+      <td align="right"><strong>0.959075</strong></td>
+      <td align="right">0.710193</td>
+      <td align="right">0.687964</td>
+      <td align="right">0.698902</td>
+      <td align="right">1.017758%</td>
+    </tr>
+  </tbody>
+</table>
 
 The threshold is selected using validation data; the test metrics are reported separately and are not used to tune it.
 
@@ -148,12 +224,47 @@ The IEEE-CIS test FPR is slightly above the 1% validation target. The threshold 
 
 Model A uses the reviewed full feature set. Model B uses the reviewed authorization-time feature set. Test Average Precision (AP) for all four model families is shown below; the full report also includes validation metrics, thresholds, precision, recall, F1, FPR, confusion counts, saved predictions, and feature-importance outputs.
 
-| Model family | PaySim Model A (full) | PaySim Model B (auth) | IEEE-CIS Model A (full) | IEEE-CIS Model B (auth) |
-| --- | ---: | ---: | ---: | ---: |
-| Logistic Regression | 0.6484 | 0.2597 | 0.4660 | 0.1507 |
-| Random Forest | 0.9976 | 0.8665 | 0.6324 | **0.5288** |
-| XGBoost | 0.9978 | 0.9312 | 0.7243 | 0.4064 |
-| **LightGBM** | **0.9979** | **0.9387** | **0.7556** | 0.4636 |
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">Model family</th>
+      <th align="center">PaySim Model A<br>(full)</th>
+      <th align="center">PaySim Model B<br>(auth)</th>
+      <th align="center">IEEE-CIS Model A<br>(full)</th>
+      <th align="center">IEEE-CIS Model B<br>(auth)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Logistic Regression</td>
+      <td align="right">0.6484</td>
+      <td align="right">0.2597</td>
+      <td align="right">0.4660</td>
+      <td align="right">0.1507</td>
+    </tr>
+    <tr>
+      <td>Random Forest</td>
+      <td align="right">0.9976</td>
+      <td align="right">0.8665</td>
+      <td align="right">0.6324</td>
+      <td align="right"><strong>0.5288</strong></td>
+    </tr>
+    <tr>
+      <td>XGBoost</td>
+      <td align="right">0.9978</td>
+      <td align="right">0.9312</td>
+      <td align="right">0.7243</td>
+      <td align="right">0.4064</td>
+    </tr>
+    <tr>
+      <td><strong>LightGBM</strong></td>
+      <td align="right"><strong>0.9979</strong></td>
+      <td align="right"><strong>0.9387</strong></td>
+      <td align="right"><strong>0.7556</strong></td>
+      <td align="right">0.4636</td>
+    </tr>
+  </tbody>
+</table>
 
 AP decreases for all eight dataset/model pairs under the reviewed authorization-time lists. These are separately validation-selected pipelines, so differences are descriptive comparisons rather than a single-feature causal test. PaySim is synthetic, and its full set includes post-transaction information. IEEE-CIS timing remains uncertain for many coded fields.
 
@@ -214,12 +325,37 @@ Future stages may explore federated learning across simulated institutions, diff
 
 ## Project roadmap
 
-| Stage | Status | Focus |
-| --- | --- | --- |
-| **Micro** | Complete | Centralized dataset preparation, four-family model comparisons, selected-model evaluation, inference, SHAP, and local Streamlit demonstration. |
-| **Mini** | Planned | Federated learning experiments across simulated institutions. |
-| **Minor** | Planned | Differential privacy experiments and privacy-budget analysis. |
-| **Major** | Planned | Secure aggregation research and broader system hardening. |
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center">Stage</th>
+      <th align="center">Status</th>
+      <th align="center">Focus</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="center"><strong>Micro</strong></td>
+      <td align="center">Complete</td>
+      <td>Centralized dataset preparation, four-family model comparisons, selected-model evaluation, inference, SHAP, and local Streamlit demonstration.</td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Mini</strong></td>
+      <td align="center">Planned</td>
+      <td>Federated learning experiments across simulated institutions.</td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Minor</strong></td>
+      <td align="center">Planned</td>
+      <td>Differential privacy experiments and privacy-budget analysis.</td>
+    </tr>
+    <tr>
+      <td align="center"><strong>Major</strong></td>
+      <td align="center">Planned</td>
+      <td>Secure aggregation research and broader system hardening.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Documentation and experiment tracking
 
