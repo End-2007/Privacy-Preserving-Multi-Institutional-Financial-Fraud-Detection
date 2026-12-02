@@ -1,10 +1,37 @@
 # FedGuard
 
-## Privacy-Preserving Multi-Institutional Financial Fraud Detection Using Federated Learning and Explainable AI
+<p align="center">
+  <strong>Privacy-Preserving Multi-Institutional Financial Fraud Detection Using Federated Learning and Explainable AI</strong><br>
+  <span>Feature availability, fraud-risk modeling, and local explanations across two financial benchmarks</span>
+</p>
 
-FedGuard is an academic project exploring fraud-risk modeling and explainability across two simulated financial-institution settings. The completed **Micro Project** trains and evaluates separate centralized models for PaySim mobile-money transactions and IEEE-CIS card/e-commerce transactions, then demonstrates single-transaction scoring and local SHAP explanations in Streamlit.
+<p align="center">
+  <img src="https://img.shields.io/badge/Stage-Micro%20Project-168A50?style=flat-square" alt="Micro Project">
+  <img src="https://img.shields.io/badge/Datasets-PaySim%20%7C%20IEEE--CIS-7950A8?style=flat-square" alt="PaySim and IEEE-CIS datasets">
+  <img src="https://img.shields.io/badge/Model%20families-4-3D7652?style=flat-square" alt="Four model families">
+  <img src="https://img.shields.io/badge/Feature%20sets-Full%20%7C%20Auth-CB3A68?style=flat-square" alt="Full and authorization-time feature sets">
+</p>
 
-The current Micro Project is a **centralized research demonstration**. It does not train a federated model, connect to real financial institutions, block transactions, or make customer decisions. Federated learning and privacy mechanisms are future stages.
+<p align="center">
+  <a href="#current-micro-project">Workflow</a> ·
+  <a href="#full-and-authorization-time-feature-comparison">Feature comparison</a> ·
+  <a href="#stage-1-selected-model-results-full-feature-pipeline">Results</a> ·
+  <a href="#inference-shap-and-dashboard">Dashboard</a> ·
+  <a href="#run-locally">Run locally</a>
+</p>
+
+FedGuard is an academic research project exploring fraud-risk modeling and explainability across two benchmark settings. The completed **Micro Project** trains and evaluates separate centralized models for PaySim mobile-money transactions and IEEE-CIS card/e-commerce transactions, compares full and authorization-time feature sets, and demonstrates single-transaction scoring with local SHAP explanations in Streamlit.
+
+<table align="center">
+  <tr>
+    <td align="center"><strong>2</strong><br>benchmark datasets</td>
+    <td align="center"><strong>4</strong><br>model families</td>
+    <td align="center"><strong>16</strong><br>full/auth configurations</td>
+    <td align="center"><strong>1</strong><br>local Streamlit prototype</td>
+  </tr>
+</table>
+
+> **Project scope:** The current Micro Project is a centralized research demonstration. It does not train a federated model, connect to financial institutions, block transactions, or make customer decisions. Federated learning and privacy mechanisms remain future stages.
 
 ## Current Micro Project
 
@@ -90,8 +117,8 @@ PaySim and IEEE-CIS stay separate throughout preparation, model selection, scori
 
 | Dataset | Simulated institution | Characteristics |
 | --- | --- | --- |
-| [![PaySim](https://img.shields.io/badge/PaySim-SYNTHETIC-2563EB?style=for-the-badge)](docs/data_card_paysim.md) | Mobile money | Synthetic transactions with transaction types, amounts, and account-balance fields. |
-| [![IEEE-CIS](https://img.shields.io/badge/IEEE%20CIS-CARD%20DATA-9333EA?style=for-the-badge)](docs/data_card_ieee_cis.md) | Card/e-commerce | Labeled transaction data joined with identity data; many fields are coded or anonymized. |
+| [PaySim](docs/data_card_paysim.md) | Mobile money | Synthetic transactions with transaction types, amounts, and account-balance fields. |
+| [IEEE-CIS](docs/data_card_ieee_cis.md) | Card/e-commerce | Labeled transaction data joined with identity data; many fields are coded or anonymized. |
 
 The datasets have separate feature pipelines, saved models, thresholds, and reports. IEEE-CIS feature names such as C*, D*, V*, and id_* are retained as supplied; the project does not assign undocumented business meanings to them.
 
@@ -103,17 +130,17 @@ This section reports the Stage 1 full-feature baseline used by the Streamlit das
 
 | Dataset | Selected model | Threshold | Validation AP |
 | --- | --- | ---: | ---: |
-| [![PaySim](https://img.shields.io/badge/PaySim-DATASET-2563EB?style=flat-square)](docs/data_card_paysim.md) | LightGBM · class weights | 0.0568012 | **0.999986** |
-| [![IEEE-CIS](https://img.shields.io/badge/IEEE%20CIS-DATASET-9333EA?style=flat-square)](docs/data_card_ieee_cis.md) | LightGBM · class weights | 0.7675237 | **0.758107** |
+| [PaySim](docs/data_card_paysim.md) | LightGBM · class weights | 0.0568012 | **0.999986** |
+| [IEEE-CIS](docs/data_card_ieee_cis.md) | LightGBM · class weights | 0.7675237 | **0.758107** |
 
 ### Held-out test performance
 
 | Dataset | Average Precision | ROC-AUC | Precision | Recall | F1 | FPR |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [![PaySim](https://img.shields.io/badge/PaySim-DATASET-2563EB?style=flat-square)](docs/data_card_paysim.md) | **0.997968** | **0.998691** | 0.973080 | 0.997565 | 0.985170 | 0.003567% |
-| [![IEEE-CIS](https://img.shields.io/badge/IEEE%20CIS-DATASET-9333EA?style=flat-square)](docs/data_card_ieee_cis.md) | **0.756757** | **0.959075** | 0.710193 | 0.687964 | 0.698902 | 1.017758% |
+| [PaySim](docs/data_card_paysim.md) | **0.997968** | **0.998691** | 0.973080 | 0.997565 | 0.985170 | 0.003567% |
+| [IEEE-CIS](docs/data_card_ieee_cis.md) | **0.756757** | **0.959075** | 0.710193 | 0.687964 | 0.698902 | 1.017758% |
 
-**Dataset color key:** PaySim is blue; IEEE-CIS is purple. The threshold is selected using validation data; the test metrics are reported separately and are not used to tune it.
+The threshold is selected using validation data; the test metrics are reported separately and are not used to tune it.
 
 The IEEE-CIS test FPR is slightly above the 1% validation target. The threshold was selected without test data and must not be tuned using the test result. These are Stage 1 full-feature metrics, separate from the Model A/Model B comparison.
 
@@ -124,18 +151,19 @@ Model A uses the reviewed full feature set. Model B uses the reviewed authorizat
 | Model family | PaySim Model A (full) | PaySim Model B (auth) | IEEE-CIS Model A (full) | IEEE-CIS Model B (auth) |
 | --- | ---: | ---: | ---: | ---: |
 | Logistic Regression | 0.6484 | 0.2597 | 0.4660 | 0.1507 |
-| Random Forest | 0.9976 | 0.8665 | 0.6324 | 0.5288 |
+| Random Forest | 0.9976 | 0.8665 | 0.6324 | **0.5288** |
 | XGBoost | 0.9978 | 0.9312 | 0.7243 | 0.4064 |
-| LightGBM | 0.9979 | 0.9387 | 0.7556 | 0.4636 |
+| **LightGBM** | **0.9979** | **0.9387** | **0.7556** | 0.4636 |
 
 AP decreases for all eight dataset/model pairs under the reviewed authorization-time lists. These are separately validation-selected pipelines, so differences are descriptive comparisons rather than a single-feature causal test. PaySim is synthetic, and its full set includes post-transaction information. IEEE-CIS timing remains uncertain for many coded fields.
 
 See [the complete result analysis](reports/feature_set_results/model_a_vs_model_b_analysis.md), [the all-configuration metrics](reports/feature_set_results/all_configurations_metrics.csv), and [the feature-set experiment guide](docs/feature_set_comparison.md).
 
 Stage 1 full-feature metrics, validation comparisons, audit summaries, and precision-recall figures are available in the reports directory:
-- PaySim: reports/paysim_metrics.json and reports/figures/paysim_pr_curves.png
-- IEEE-CIS: reports/ieee_cis_metrics.json and reports/figures/ieee_cis_pr_curves.png
-- IEEE-CIS validation-only SMOTE-ENN experiment: reports/ieee_cis_smote_enn_validation.json
+
+- PaySim: [metrics](reports/paysim_metrics.json) · [precision-recall figure](reports/figures/paysim_pr_curves.png)
+- IEEE-CIS: [metrics](reports/ieee_cis_metrics.json) · [precision-recall figure](reports/figures/ieee_cis_pr_curves.png)
+- IEEE-CIS validation-only SMOTE-ENN experiment: [validation report](reports/ieee_cis_smote_enn_validation.json)
 
 ## Inference, SHAP, and dashboard
 
