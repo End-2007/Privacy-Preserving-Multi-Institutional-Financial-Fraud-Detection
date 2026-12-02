@@ -12,11 +12,11 @@ The end-to-end workflow is:
 
 1. Audit and prepare each dataset independently.
 2. Make a stratified train/validation/test split and fit preprocessing on training rows only.
-3. Compare Logistic Regression, Random Forest, XGBoost, and LightGBM with documented imbalance strategies.
-4. Select the model and decision threshold using validation data.
-5. Evaluate each selected model once on its untouched held-out test split.
-6. Use saved local artifacts for inference, thresholding, and single-transaction SHAP explanations.
-7. Review the results and demo through a local Streamlit application.
+3. Run the Stage 1 full-feature comparison of Logistic Regression, Random Forest, XGBoost, and LightGBM.
+4. Run the separate feature-availability experiment with Model A (full) and Model B (authorization-time) feature lists for both datasets and all four model families.
+5. Select candidates and thresholds using validation data, then evaluate the selected Stage 1 models and all 16 full/auth configurations once on held-out test data.
+6. Use saved Stage 1 local artifacts for Streamlit scoring, thresholding, and single-transaction SHAP explanations.
+7. Review the Stage 1 dashboard results and the separate full/auth reports.
 
 The threshold rule for both datasets is to maximize recall subject to a validation false-positive rate (FPR) no greater than 1%. Validation comparisons are distinct from final test results.
 
@@ -26,12 +26,12 @@ flowchart LR
     I[IEEE-CIS transaction and identity data] --> IPrep[IEEE-CIS-specific join, filtering, and split]
     PPrep --> PTrain[Train and compare four model families]
     IPrep --> ITrain[Train and compare four model families]
-    PTrain --> PVal[Select model and threshold on validation data]
-    ITrain --> IVal[Select model and threshold on validation data]
-    PVal --> PTest[Evaluate selected model once on held-out test data]
-    IVal --> ITest[Evaluate selected model once on held-out test data]
-    PVal --> PArtifacts[PaySim model and preprocessing artifacts]
-    IVal --> IArtifacts[IEEE-CIS model and preprocessing artifacts]
+    PTrain --> PVal[Select Stage 1 model and threshold on validation data]
+    ITrain --> IVal[Select Stage 1 model and threshold on validation data]
+    PVal --> PTest[Evaluate selected Stage 1 model once on held-out test data]
+    IVal --> ITest[Evaluate selected Stage 1 model once on held-out test data]
+    PVal --> PArtifacts[PaySim Stage 1 full-feature bundle]
+    IVal --> IArtifacts[IEEE-CIS Stage 1 full-feature bundle]
     PArtifacts --> App[Local Streamlit demo: score and explain one transaction]
     IArtifacts --> App
     PTest --> Reports[Dataset-specific reports]
@@ -53,7 +53,36 @@ flowchart LR
     class Reports reports;
 ```
 
-**Flowchart key:** blue = PaySim · purple = IEEE-CIS · amber = validation selection · green = held-out test · teal = dashboard · pink = reports.
+This diagram shows the Stage 1 full-feature path and its local dashboard artifacts. The separate full/auth experiment is shown below.
+
+### Full and authorization-time feature comparison
+
+For each dataset, the same saved train/validation/test split is reused for both feature sets. Model A uses the reviewed full feature list; Model B uses the reviewed authorization-time list. Logistic Regression, Random Forest, XGBoost, and LightGBM are selected separately on validation data for each set, then evaluated once on the same held-out test rows. This produces 16 dataset/model/feature-set configurations.
+
+```mermaid
+flowchart LR
+    Split[Same saved split per dataset] --> Full[Model A: reviewed full feature list]
+    Split --> Auth[Model B: reviewed authorization-time list]
+    Full --> FullModels[Four model families]
+    Auth --> AuthModels[Four model families]
+    FullModels --> Validation[Select candidate and threshold on validation]
+    AuthModels --> Validation
+    Validation --> Test[Evaluate each selected configuration once on test]
+    Test --> Results[16-configuration metrics, predictions, importance, and figures]
+
+    classDef full fill:#E7F7ED,stroke:#168A50,color:#14532D,stroke-width:2px;
+    classDef auth fill:#FCE8EF,stroke:#D6336C,color:#831843,stroke-width:2px;
+    classDef validation fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px;
+    classDef test fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px;
+    class Split,Full,FullModels full;
+    class Auth,AuthModels auth;
+    class Validation validation;
+    class Test,Results test;
+```
+
+PaySim's full set includes post-transaction balances and is retrospective. IEEE-CIS's full/auth comparison follows the reviewed lists; many excluded fields have uncertain timing, so their exclusion does not prove they are future information. See [the complete Model A/Model B analysis](reports/feature_set_results/model_a_vs_model_b_analysis.md) and [the experiment guide](docs/feature_set_comparison.md) for results and methodology.
+
+In the configured lists, PaySim Model A has seven source fields and Model B has five; Model B removes `newbalanceOrig` and `newbalanceDest` and features derived from those post-transaction values. IEEE-CIS Model A has 432 candidate predictors before the training-only missingness filter. Of those, Model B retains 15 reviewed fields; the remaining 417 are timing-uncertain, not proven future information. The exact lists are in [`configs/features/`](configs/features/), with per-column rationale in the [feature availability review](docs/feature_availability_review.md) and classification tables under [`docs/`](docs/).
 
 PaySim and IEEE-CIS stay separate throughout preparation, model selection, scoring, and reporting. The final test split is held out from model and threshold selection.
 
@@ -66,9 +95,9 @@ PaySim and IEEE-CIS stay separate throughout preparation, model selection, scori
 
 The datasets have separate feature pipelines, saved models, thresholds, and reports. IEEE-CIS feature names such as C*, D*, V*, and id_* are retained as supplied; the project does not assign undocumented business meanings to them.
 
-## Selected model results
+## Stage 1 selected model results (full-feature pipeline)
 
-The selected model for both datasets is LightGBM with class weights. The saved reports use the key pr_auc; the project presents this measure as **Average Precision (AP)**. FPR below is expressed as a percentage.
+This section reports the Stage 1 full-feature baseline used by the Streamlit dashboard. The selected model for both datasets is LightGBM with class weights. The saved reports use the key pr_auc; the project presents this measure as **Average Precision (AP)**. FPR below is expressed as a percentage. The separate full/auth results are summarized in the next section.
 
 ### Validation-selected operating points
 
@@ -86,9 +115,24 @@ The selected model for both datasets is LightGBM with class weights. The saved r
 
 **Dataset color key:** PaySim is blue; IEEE-CIS is purple. The threshold is selected using validation data; the test metrics are reported separately and are not used to tune it.
 
-The IEEE-CIS test FPR is slightly above the 1% validation target. The threshold was selected without test data and must not be tuned using the test result. The table above reports the original Stage 1 selected-LightGBM results. A separate full-versus-authorization-time experiment now includes held-out results for all four model families on both datasets; see [the completed Model A/Model B analysis](reports/feature_set_results/model_a_vs_model_b_analysis.md) and [its reproducibility guide](docs/feature_set_comparison.md).
+The IEEE-CIS test FPR is slightly above the 1% validation target. The threshold was selected without test data and must not be tuned using the test result. These are Stage 1 full-feature metrics, separate from the Model A/Model B comparison.
 
-Full metrics, threshold-selected validation comparisons, audit summaries, and precision-recall figures are available in the reports directory:
+## Full vs authorization-time results
+
+Model A uses the reviewed full feature set. Model B uses the reviewed authorization-time feature set. Test Average Precision (AP) for all four model families is shown below; the full report also includes validation metrics, thresholds, precision, recall, F1, FPR, confusion counts, saved predictions, and feature-importance outputs.
+
+| Model family | PaySim Model A (full) | PaySim Model B (auth) | IEEE-CIS Model A (full) | IEEE-CIS Model B (auth) |
+| --- | ---: | ---: | ---: | ---: |
+| Logistic Regression | 0.6484 | 0.2597 | 0.4660 | 0.1507 |
+| Random Forest | 0.9976 | 0.8665 | 0.6324 | 0.5288 |
+| XGBoost | 0.9978 | 0.9312 | 0.7243 | 0.4064 |
+| LightGBM | 0.9979 | 0.9387 | 0.7556 | 0.4636 |
+
+AP decreases for all eight dataset/model pairs under the reviewed authorization-time lists. These are separately validation-selected pipelines, so differences are descriptive comparisons rather than a single-feature causal test. PaySim is synthetic, and its full set includes post-transaction information. IEEE-CIS timing remains uncertain for many coded fields.
+
+See [the complete result analysis](reports/feature_set_results/model_a_vs_model_b_analysis.md), [the all-configuration metrics](reports/feature_set_results/all_configurations_metrics.csv), and [the feature-set experiment guide](docs/feature_set_comparison.md).
+
+Stage 1 full-feature metrics, validation comparisons, audit summaries, and precision-recall figures are available in the reports directory:
 - PaySim: reports/paysim_metrics.json and reports/figures/paysim_pr_curves.png
 - IEEE-CIS: reports/ieee_cis_metrics.json and reports/figures/ieee_cis_pr_curves.png
 - IEEE-CIS validation-only SMOTE-ENN experiment: reports/ieee_cis_smote_enn_validation.json
@@ -99,7 +143,9 @@ The shared inference interface loads the selected dataset-specific model, prepro
 
 The SHAP explanation layer reports the strongest local feature contributions, their directions, supplied source-feature names, and evidence-based reasons. SHAP values describe how features affected this model's output for one transaction; they do not prove fraud or establish causation. Anonymized IEEE-CIS fields remain identified by their supplied names.
 
-The Streamlit demo has a dataset selector and three main views: **Transaction score + SHAP**, **Model results**, and **Scope and limitations**. The transaction view supports a one-row CSV template/upload or a validation reference example. PaySim examples allow editing transaction type, amount, and balances; related engineered balance features are recalculated before scoring. IEEE-CIS examples allow editing selected card/e-commerce fields while the remaining inputs stay from the chosen validation example. Both dataset flows show the uncalibrated score, validation-selected threshold, threshold decision, heuristic interface category, and local SHAP explanation when available. A model selector allows scoring with the XGBoost comparison model or the selected LightGBM model. Model results keep the four-family validation comparison separate from the selected LightGBM held-out test metrics.
+The Streamlit demo has a dataset selector and three main views: **Transaction score + SHAP**, **Model results**, and **Scope and limitations**. It uses the Stage 1 full-feature model and preprocessing artifacts; the app does not load or display the new authorization-time models or the Model A/Model B experiment results. The Model results view shows the Stage 1 full-feature four-family validation comparison and the selected LightGBM held-out test metrics as separate groups. A model selector supports transaction scoring with the Stage 1 LightGBM model or a Stage 1 validation-comparison XGBoost model.
+
+The transaction view supports a one-row CSV template/upload or a validation reference example. PaySim examples allow editing transaction type, amount, and balances; related engineered balance features are recalculated before scoring. IEEE-CIS examples allow editing selected card/e-commerce fields while the remaining inputs stay from the chosen validation example. Both dataset flows show the uncalibrated score, validation-selected threshold, threshold decision, heuristic interface category, and local SHAP explanation when available.
 
 The demo is for review and education. Scores are **not calibrated real-world fraud probabilities**, and the interface is not a production transaction-scoring service.
 
@@ -150,7 +196,8 @@ Future stages may explore federated learning across simulated institutions, diff
 ## Documentation and experiment tracking
 
 - System and design decisions: ARCHITECTURE.md and docs/decisions.md
-- Stage 1 training protocol and handoff: docs/stage1_plan.md and docs/HANDOVER.md
+- Current Micro Project status and model results: docs/HANDOVER.md and docs/decisions.md
+- Feature availability rationale: docs/feature_availability_review.md and the feature-classification CSV files in docs/
 - Local demonstration instructions: docs/micro_demo_runbook.md
 - Dataset descriptions: docs/data_card_paysim.md and docs/data_card_ieee_cis.md
 - Final threshold audit: docs/final_threshold_validation.md

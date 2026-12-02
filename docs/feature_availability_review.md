@@ -1,6 +1,6 @@
-# Anvi Feature Classification
+# Feature Availability Review
 
-This handoff defines the two feature configurations for the FedGuard
+This review defines the two feature configurations for the FedGuard
 authorization-time comparison. Model A is the full eligible predictor
 set after removing the target and technical identifiers. Model B keeps
 only features classified as available at authorization time.
