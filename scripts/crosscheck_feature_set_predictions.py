@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 METRICS_DIR = ROOT / "reports" / "feature_set_results" / "metrics"
-OUTPUT_DIR = ROOT / "reports" / "riya_evaluation"
+OUTPUT_DIR = ROOT / "reports" / "feature_set_independent_evaluation"
 FIGURES_DIR = OUTPUT_DIR / "confusion_matrices"
 DATASETS = ("paysim", "ieee_cis")
 MODELS = ("lightgbm", "xgboost")
@@ -218,7 +218,7 @@ def main() -> None:
         "Test Precision", "Test Recall", "Test FPR", "TN", "FP", "FN", "TP",
         "Test rows", "Verified against Naman metrics",
     ]
-    write_csv(OUTPUT_DIR / "riya_evaluation_metrics.csv", metric_fields, metric_rows)
+    write_csv(OUTPUT_DIR / "evaluation_metrics.csv", metric_fields, metric_rows)
 
     paired_rows = []
     for dataset in DATASETS:
@@ -237,7 +237,7 @@ def main() -> None:
     for label in ("AP", "Precision", "Recall", "FPR"):
         paired_fields.extend((f"Model A {label}", f"Model B {label}", f"Model B minus Model A {label}"))
     paired_fields.extend(("Model A threshold", "Model B threshold"))
-    write_csv(OUTPUT_DIR / "riya_model_a_vs_b_comparison.csv", paired_fields, paired_rows)
+    write_csv(OUTPUT_DIR / "model_a_vs_b_comparison.csv", paired_fields, paired_rows)
 
     notes = [
         "# Riyanshu: held-out feature-set evaluation",
@@ -278,10 +278,10 @@ def main() -> None:
         "",
         "The repository records a stratified 70/15/15 split with seed 42. This is the implemented team decision; it is not a future-time evaluation. Validation FPR was constrained to at most 1% when choosing thresholds, but that does not guarantee test FPR at or below 1%. Test values above 1% are reported as observed and must not be used to retune thresholds.",
         "",
-        "The eight confusion-matrix SVGs are in the confusion_matrices folder. The full metric rows, including confusion counts, are in riya_evaluation_metrics.csv. All eight rows passed comparison against Naman's saved per-run metrics.",
+        "The eight confusion-matrix SVGs are in the confusion_matrices folder. The full metric rows, including confusion counts, are in evaluation_metrics.csv. All eight rows passed comparison against Naman's saved per-run metrics.",
         "",
     ])
-    (OUTPUT_DIR / "riya_result_analysis.md").write_text("\n".join(notes), encoding="utf-8")
+    (OUTPUT_DIR / "result_analysis.md").write_text("\n".join(notes), encoding="utf-8")
     print(f"Verified {len(metric_rows)} assigned configurations against saved metrics.")
     print(f"Created {len(metric_rows)} confusion matrices and the paired comparison.")
     print(f"Outputs: {OUTPUT_DIR.relative_to(ROOT)}")

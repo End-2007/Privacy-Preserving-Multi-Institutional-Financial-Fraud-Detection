@@ -31,4 +31,4 @@ For IEEE-CIS, restricting the feature set produces a larger reduction in AP and 
 
 The repository records a stratified 70/15/15 split with seed 42. This is the implemented team decision; it is not a future-time evaluation. Validation FPR was constrained to at most 1% when choosing thresholds, but that does not guarantee test FPR at or below 1%. Test values above 1% are reported as observed and must not be used to retune thresholds.
 
-The eight confusion-matrix SVGs are in the confusion_matrices folder. The full metric rows, including confusion counts, are in riya_evaluation_metrics.csv. All eight rows passed comparison against Naman's saved per-run metrics.
+The eight confusion-matrix SVGs are in the confusion_matrices folder. The full metric rows, including confusion counts, are in evaluation_metrics.csv. All eight rows passed comparison against Naman's saved per-run metrics.
