@@ -166,17 +166,72 @@ The tables in this section report Stage 1 full-feature results used by the Strea
 
 ### Validation-selected operating points
 
-| Dataset | Selected model / strategy | Threshold | Validation AP |
-| --- | --- | ---: | ---: |
-| [![PaySim](https://img.shields.io/badge/PaySim-DATASET-2563EB?style=flat-square)](docs/data_card_paysim.md) | LightGBM / class weights | 0.0568012 | **0.999986** |
-| [![IEEE-CIS](https://img.shields.io/badge/IEEE%20CIS-DATASET-9333EA?style=flat-square)](docs/data_card_ieee_cis.md) | LightGBM / class weights | 0.7675237 | **0.758107** |
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center" colspan="4"><img src="https://img.shields.io/badge/STAGE%201-VALIDATION-168A50?style=for-the-badge" alt="Stage 1 validation results"></th>
+    </tr>
+    <tr>
+      <th align="center">Dataset</th>
+      <th align="center">Selected model / strategy</th>
+      <th align="center">Threshold</th>
+      <th align="center">Validation AP</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="docs/data_card_paysim.md">PaySim</a></td>
+      <td>LightGBM / class weights</td>
+      <td align="right">0.0568012</td>
+      <td align="right"><strong>0.999986</strong></td>
+    </tr>
+    <tr>
+      <td><a href="docs/data_card_ieee_cis.md">IEEE-CIS</a></td>
+      <td>LightGBM / class weights</td>
+      <td align="right">0.7675237</td>
+      <td align="right"><strong>0.758107</strong></td>
+    </tr>
+  </tbody>
+</table>
 
 ### Held-out test performance
 
-| Dataset | Average Precision | ROC-AUC | Precision | Recall | F1 | FPR |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [![PaySim](https://img.shields.io/badge/PaySim-DATASET-2563EB?style=flat-square)](docs/data_card_paysim.md) | **0.997968** | **0.998691** | 0.973080 | 0.997565 | 0.985170 | 0.003567% |
-| [![IEEE-CIS](https://img.shields.io/badge/IEEE%20CIS-DATASET-9333EA?style=flat-square)](docs/data_card_ieee_cis.md) | **0.756757** | **0.959075** | 0.710193 | 0.687964 | 0.698902 | 1.017758% |
+<table align="center">
+  <thead>
+    <tr>
+      <th align="center" colspan="7"><img src="https://img.shields.io/badge/STAGE%201-HELD--OUT%20TEST-3D7652?style=for-the-badge" alt="Stage 1 held-out test results"></th>
+    </tr>
+    <tr>
+      <th align="center">Dataset</th>
+      <th align="center">Average Precision</th>
+      <th align="center">ROC-AUC</th>
+      <th align="center">Precision</th>
+      <th align="center">Recall</th>
+      <th align="center">F1</th>
+      <th align="center">FPR</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="docs/data_card_paysim.md">PaySim</a></td>
+      <td align="right"><strong>0.997968</strong></td>
+      <td align="right"><strong>0.998691</strong></td>
+      <td align="right">0.973080</td>
+      <td align="right">0.997565</td>
+      <td align="right">0.985170</td>
+      <td align="right">0.003567%</td>
+    </tr>
+    <tr>
+      <td><a href="docs/data_card_ieee_cis.md">IEEE-CIS</a></td>
+      <td align="right"><strong>0.756757</strong></td>
+      <td align="right"><strong>0.959075</strong></td>
+      <td align="right">0.710193</td>
+      <td align="right">0.687964</td>
+      <td align="right">0.698902</td>
+      <td align="right">1.017758%</td>
+    </tr>
+  </tbody>
+</table>
 
 **Dataset color key:** PaySim is blue; IEEE-CIS is purple. Validation thresholds and final held-out test metrics are shown separately to make the evaluation boundary explicit.
 

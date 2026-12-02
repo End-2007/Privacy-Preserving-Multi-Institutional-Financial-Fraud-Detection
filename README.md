@@ -25,10 +25,12 @@ FedGuard is an academic research project exploring fraud-risk modeling and expla
 <table align="center">
   <thead>
     <tr>
+      <th align="center" colspan="3"><img src="https://img.shields.io/badge/PROJECT%20OVERVIEW-7950A8?style=for-the-badge" alt="Project overview"></th>
+    </tr>
+    <tr>
       <th align="center">BENCHMARK DATASETS</th>
       <th align="center">MODEL FAMILIES</th>
       <th align="center">FULL/AUTH CONFIGURATIONS</th>
-      <th align="center">LOCAL PROTOTYPE</th>
     </tr>
   </thead>
   <tbody>
@@ -36,7 +38,6 @@ FedGuard is an academic research project exploring fraud-risk modeling and expla
       <td align="center"><strong>2</strong><br>PaySim and IEEE-CIS</td>
       <td align="center"><strong>4</strong><br>model families</td>
       <td align="center"><strong>16</strong><br>evaluated configurations</td>
-      <td align="center"><strong>1</strong><br>Streamlit dashboard</td>
     </tr>
   </tbody>
 </table>
@@ -128,6 +129,9 @@ PaySim and IEEE-CIS stay separate throughout preparation, model selection, scori
 <table align="center">
   <thead>
     <tr>
+      <th align="center" colspan="3"><img src="https://img.shields.io/badge/DATASET%20OVERVIEW-7950A8?style=for-the-badge" alt="Dataset overview"></th>
+    </tr>
+    <tr>
       <th align="center">Dataset</th>
       <th align="center">Simulated institution</th>
       <th align="center">Characteristics</th>
@@ -158,6 +162,9 @@ This section reports the Stage 1 full-feature baseline used by the Streamlit das
 <table align="center">
   <thead>
     <tr>
+      <th align="center" colspan="4"><img src="https://img.shields.io/badge/STAGE%201-VALIDATION-168A50?style=for-the-badge" alt="Stage 1 validation results"></th>
+    </tr>
+    <tr>
       <th align="center">Dataset</th>
       <th align="center">Selected model</th>
       <th align="center">Threshold</th>
@@ -184,6 +191,9 @@ This section reports the Stage 1 full-feature baseline used by the Streamlit das
 
 <table align="center">
   <thead>
+    <tr>
+      <th align="center" colspan="7"><img src="https://img.shields.io/badge/STAGE%201-HELD--OUT%20TEST-3D7652?style=for-the-badge" alt="Stage 1 held-out test results"></th>
+    </tr>
     <tr>
       <th align="center">Dataset</th>
       <th align="center">Average Precision</th>
@@ -226,6 +236,9 @@ Model A uses the reviewed full feature set. Model B uses the reviewed authorizat
 
 <table align="center">
   <thead>
+    <tr>
+      <th align="center" colspan="5"><img src="https://img.shields.io/badge/FEATURE%20AVAILABILITY-FULL%20VS%20AUTH-CB3A68?style=for-the-badge" alt="Full versus authorization-time feature results"></th>
+    </tr>
     <tr>
       <th align="center">Model family</th>
       <th align="center">PaySim Model A<br>(full)</th>
@@ -327,6 +340,9 @@ Future stages may explore federated learning across simulated institutions, diff
 
 <table align="center">
   <thead>
+    <tr>
+      <th align="center" colspan="3"><img src="https://img.shields.io/badge/PROJECT-ROADMAP-7950A8?style=for-the-badge" alt="Project roadmap"></th>
+    </tr>
     <tr>
       <th align="center">Stage</th>
       <th align="center">Status</th>
