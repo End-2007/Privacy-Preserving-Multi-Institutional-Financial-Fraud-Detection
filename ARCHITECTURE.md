@@ -10,7 +10,7 @@ The longer-term project explores cross-institution fraud detection. Federated le
 
 ## 2. End-to-end flow
 
-Dataset preparation and evaluation use separate pipelines for each dataset. Preprocessing and resampling are fit or applied only to training data; validation is used for model and threshold selection, and the held-out test split is evaluated once afterward.
+Dataset preparation and evaluation use separate pipelines for each dataset. The flow below describes the Stage 1 full-feature pipeline used by the dashboard. A separate full/auth feature-availability experiment evaluates all four model families under both feature policies, as shown after the diagram. Preprocessing and resampling are fit or applied only to training data; validation is used for model and threshold selection, and each reported held-out test configuration is evaluated once afterward.
 
 ```mermaid
 flowchart TB
@@ -53,7 +53,7 @@ Runtime scoring and explanation path:
 flowchart LR
     Input[One transaction row] --> Schema[Validate dataset-specific input]
     Schema --> Transform[Apply saved dataset preprocessor]
-    Transform --> Model[Selected LightGBM model]
+    Transform --> Model[Stage 1 LightGBM or comparison XGBoost]
     Model --> Score[Uncalibrated model score]
     Score --> Threshold[Compare with validation-selected threshold]
     Transform --> Explain[TreeSHAP local contributions and evidence-based reasons]
@@ -87,6 +87,37 @@ The saved bundles, data, and preprocessing artifacts are local and excluded from
 
 PaySim and IEEE-CIS retain separate features, preprocessing artifacts, models, thresholds, and reports.
 
+### Full and authorization-time feature comparison
+
+The feature-availability experiment reuses the same saved split for Model A and Model B within each dataset. Model A uses the reviewed full feature list; Model B uses the reviewed authorization-time list. All four model families are selected independently on validation data and evaluated once on the held-out test split, producing 16 dataset/model/feature-set configurations.
+
+PaySim Model A uses seven source fields; Model B uses five and removes both post-transaction balance fields and dependent features. IEEE-CIS Model A starts with 432 candidate predictors before the training-only missingness filter. Model B retains 15 reviewed fields; the remaining 417 are timing-uncertain rather than proven post-event.
+
+Model selection and imbalance strategy are validation-selected independently for each family and feature set. The reported A/B differences compare these selected pipelines; they do not isolate the causal effect of one feature.
+
+```mermaid
+flowchart LR
+    Split[Same saved split per dataset] --> Full[Model A: reviewed full feature list]
+    Split --> Auth[Model B: reviewed authorization-time list]
+    Full --> FullModels[Four model families]
+    Auth --> AuthModels[Four model families]
+    FullModels --> Validation[Select candidate and threshold on validation]
+    AuthModels --> Validation
+    Validation --> Test[Evaluate each selected configuration once on test]
+    Test --> Results[16-configuration metrics, predictions, importance, and figures]
+
+    classDef full fill:#E7F7ED,stroke:#168A50,color:#14532D,stroke-width:2px;
+    classDef auth fill:#FCE8EF,stroke:#D6336C,color:#831843,stroke-width:2px;
+    classDef validation fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px;
+    classDef test fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px;
+    class Split,Full,FullModels full;
+    class Auth,AuthModels auth;
+    class Validation validation;
+    class Test,Results test;
+```
+
+PaySim's full set includes post-transaction balances, so those results are retrospective. The IEEE-CIS full/auth comparison follows the reviewed lists; timing remains uncertain for many anonymized fields. The complete result set is in [`reports/feature_set_results/model_a_vs_model_b_analysis.md`](reports/feature_set_results/model_a_vs_model_b_analysis.md), with experiment instructions in [`docs/feature_set_comparison.md`](docs/feature_set_comparison.md).
+
 ## 3. Dataset preparation
 
 ### PaySim
@@ -101,17 +132,17 @@ Both datasets use stratified train/validation/test splits with 70/15/15 proporti
 
 ## 4. Imbalance handling and model comparison
 
-The model families are Logistic Regression, Random Forest, XGBoost, and LightGBM. The comparison uses validation metrics; it does not evaluate every comparison model on test.
+The model families are Logistic Regression, Random Forest, XGBoost, and LightGBM. In Stage 1, validation metrics rank the full-feature family candidates; the selected LightGBM model for each dataset is then evaluated once on test. The separate feature-availability experiment also evaluates the validation-selected candidate for each family and feature set on test.
 
 - PaySim compares class weights, capped SMOTE, and capped SMOTE-ENN (117 candidate fits).
 - IEEE-CIS compares class weights and capped SMOTE (78 candidate fits).
 - The separate IEEE-CIS capped SMOTE-ENN experiment has 39 candidates and is validation-only; it did not improve Average Precision over class weights for any family.
 
-The selected model for both datasets is LightGBM with class weights. Resampling is restricted to training data.
+For the Stage 1 full-feature pipeline, the selected model for both datasets is LightGBM with class weights. The full/auth experiment has separate validation-selected candidates and strategies; for example, some Model B configurations use capped SMOTE. Resampling is restricted to training data.
 
 ## 5. Threshold and evaluation protocol
 
-The operating threshold is selected on validation data to maximize recall subject to a false-positive rate no greater than 1%. It is then applied unchanged to the selected model’s held-out test split, which is evaluated once.
+For each Stage 1 selected model and each full/auth model-family configuration, the operating threshold is selected on validation data to maximize recall subject to a false-positive rate no greater than 1%. Each threshold is then applied unchanged to its held-out test predictions, evaluated once.
 
 Report Average Precision (AP), ROC-AUC, precision, recall, F1, and FPR. The stored metric key pr_auc represents Average Precision in the reports. Keep validation family comparisons separate from final test results. Do not adjust a threshold or select a model based on test metrics.
 
@@ -125,11 +156,13 @@ SHAP contribution values use the model’s raw-output scale, not probability poi
 
 ## 7. Streamlit interface
 
-The app has separate PaySim and IEEE-CIS tabs. It loads a limited set of reference examples from the validation partition. PaySim allows editing transaction type, amount, and balance fields; derived balance features are recalculated before inference. IEEE-CIS allows editing selected transaction/card fields while retaining other fields from the selected reference row.
+The app has separate PaySim and IEEE-CIS tabs and uses the Stage 1 full-feature model and preprocessing artifacts. Its scoring selector supports the Stage 1 LightGBM model and the Stage 1 validation-comparison XGBoost model; it does not load the separate authorization-time model artifacts. It loads a limited set of reference examples from the validation partition. PaySim allows editing transaction type, amount, and balance fields; derived balance features are recalculated before inference. IEEE-CIS allows editing selected transaction/card fields while retaining other fields from the selected reference row.
 
-The app displays the model score, threshold decision, local explanation when available, and a centralized summary of selected-model test metrics. The current shell renders SHAP contributions as signed text bars. A reusable Matplotlib explanation component exists separately; it should not be described as the active dashboard chart unless the shell is changed to call it.
+The Model results view displays the Stage 1 full-feature four-family validation comparison and the selected Stage 1 LightGBM held-out test metrics as separate result groups. It does not display the Model A/Model B full-versus-auth results. The transaction view displays the score, threshold decision, and local explanation when available. The current shell renders SHAP contributions as signed text bars. A reusable Matplotlib explanation component exists separately; it should not be described as the active dashboard chart unless the shell is changed to call it.
 
-## 8. Selected model results
+## 8. Stage 1 selected model results
+
+The tables in this section report Stage 1 full-feature results used by the Streamlit dashboard. They are separate from the full/auth feature-availability experiment. See [`reports/feature_set_results/model_a_vs_model_b_analysis.md`](reports/feature_set_results/model_a_vs_model_b_analysis.md) for the 16-configuration comparison and [`docs/feature_set_comparison.md`](docs/feature_set_comparison.md) for its methodology.
 
 ### Validation-selected operating points
 
@@ -147,7 +180,7 @@ The app displays the model score, threshold decision, local explanation when ava
 
 **Dataset color key:** PaySim is blue; IEEE-CIS is purple. Validation thresholds and final held-out test metrics are shown separately to make the evaluation boundary explicit.
 
-The validation FPR ceiling is 1%. IEEE-CIS test FPR is 1.017758%; report it as observed rather than tuning against the test result. Full validation family comparisons and confusion counts are in the reports and project handover.
+The validation FPR ceiling is 1%. IEEE-CIS test FPR is 1.017758%; report it as observed rather than tuning against the test result. The dashboard's family comparison is the Stage 1 full-feature validation view. Full/auth held-out results for every family are documented separately in `reports/feature_set_results/`.
 
 ## 9. Limitations and planned research
 

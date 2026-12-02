@@ -107,10 +107,10 @@ def main():
     pay_csv, pay_counts = write_dataset("paysim", pay_rows)
     ieee_csv, ieee_counts = write_dataset("ieee_cis", ieee_rows)
 
-    report = DOCS_DIR / "anvi_feature_analysis.md"
+    report = DOCS_DIR / "feature_availability_review.md"
     report.write_text(
-        "# Anvi Feature Classification\n\n"
-        "This handoff defines the two feature configurations for the FedGuard\n"
+        "# Feature Availability Review\n\n"
+        "This review defines the two feature configurations for the FedGuard\n"
         "authorization-time comparison. Model A is the full eligible predictor\n"
         "set after removing the target and technical identifiers. Model B keeps\n"
         "only features classified as available at authorization time.\n\n"
@@ -140,7 +140,6 @@ def main():
         encoding="utf-8",
     )
     summary = {"paysim": pay_counts, "ieee_cis": ieee_counts, "pay_columns": len(pay_rows), "ieee_columns": len(ieee_rows)}
-    (DOCS_DIR / "anvi_feature_analysis_summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 

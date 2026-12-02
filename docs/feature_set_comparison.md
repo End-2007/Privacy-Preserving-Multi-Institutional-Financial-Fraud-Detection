@@ -5,6 +5,8 @@ Anvi's reviewed lists define two configurations for each dataset:
 - **Model A (`full`)** uses eligible source predictors after targets and technical identifiers are excluded.
 - **Model B (`auth`)** uses source predictors classified as available at authorization time.
 
+The review assumptions and source-column classifications are documented in [`feature_availability_review.md`](feature_availability_review.md) and the PaySim/IEEE-CIS classification CSV files in this directory.
+
 The four newline-delimited inputs live under `configs/features/`. `src/common/feature_sets.py` reads them by dataset and feature-set name. It fails on duplicate entries or source columns missing from the prepared data instead of silently training on a smaller list.
 
 ## Reproducible preparation
